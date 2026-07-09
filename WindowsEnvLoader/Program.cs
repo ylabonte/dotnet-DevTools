@@ -1,13 +1,21 @@
-using WindowsEnvLoader;
+namespace WindowsEnvLoader;
 
-if (args.Length > 0)
+internal static class Program
 {
-    return ConsoleRunner.Run(args);
+    // WinForms interoperates with OLE (OpenFileDialog, ColorDialog, drag&drop, ...)
+    // and therefore requires the main UI thread to run in single-threaded
+    // apartment mode. Top-level statements don't apply [STAThread] automatically,
+    // so we spell out an explicit Main.
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Length > 0)
+        {
+            return ConsoleRunner.Run(args);
+        }
+
+        ApplicationConfiguration.Initialize();
+        Application.Run(new MainWindow());
+        return 0;
+    }
 }
-
-Application.SetHighDpiMode(HighDpiMode.SystemAware);
-Application.EnableVisualStyles();
-Application.SetCompatibleTextRenderingDefault(false);
-Application.Run(new MainWindow());
-
-return 0;
